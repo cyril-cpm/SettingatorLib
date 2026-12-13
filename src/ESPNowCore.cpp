@@ -105,6 +105,8 @@ void ESPNowCore::Init()
 		);
 
 	ESP_ERROR_CHECK(esp_read_mac(fMac.data(), ESP_MAC_WIFI_STA));
+
+	fInitialized = true;
 }
 
 void ESPNowCore::AddPeer(const std::array<uint8_t, 6>& peerMac)

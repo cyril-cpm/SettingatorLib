@@ -129,6 +129,12 @@ class ESPNowCore : public ICore
 			const uint8_t* data, int len
 		);
 
+		bool							IsInit() { return fInitialized; }
+
+	protected:
+
+		bool					fInitialized = false;
+
 	private:
 
 		std::array<uint8_t, 6>	fMac;

@@ -48,7 +48,8 @@ void		InitCores()
 		mainTaskHandle = xTaskGetCurrentTaskHandle();
 
 #if STR_HAS_ESPNOW
-	ESPNowCore::GetInstance().Init();
+	if (!ESPNowCore::GetInstance().IsInit())
+		ESPNowCore::GetInstance().Init();
 #endif
 
 #if STR_HAS_UART0

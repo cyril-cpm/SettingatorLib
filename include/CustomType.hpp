@@ -7,14 +7,14 @@
 #include "Settingator.h"
 #include "Setting.h"
 
-extern Settingator& STR;
+static inline Settingator& STR = Settingator::GetInstance();
 
 template <typename T>
 class STR_Type
 {
 	public:
 
-		STR_Type(const char* name) {
+		STR_Type(const char* name, void (*callback)() = nullptr) {
 
 			Setting::Type	type;
 			size_t valueSize = sizeof(fValue);
@@ -41,7 +41,7 @@ class STR_Type
 				type = Setting::Type::Buffer;
 			}
 			
-			fRef = STR.AddSetting(type, &fValue, valueSize);
+			fRef = STR.AddSetting(type, &fValue, valueSize, name, callback);
 		
 		}
 
