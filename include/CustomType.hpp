@@ -7,8 +7,6 @@
 #include "Settingator.h"
 #include "Setting.h"
 
-static inline Settingator& STR = Settingator::GetInstance();
-
 template <typename T>
 class STR_Type
 {
@@ -42,8 +40,11 @@ class STR_Type
 			}
 			
 			fRef = STR.AddSetting(type, &fValue, valueSize, name, callback);
-		
+
+			fSetting = STR.GetSettingByRef(fRef);
+
 		}
+
 
 		STR_Type(T value, const char* name = nullptr) : STR_Type(name)
 		{
@@ -52,13 +53,30 @@ class STR_Type
 
 		void SetCallback(void (*callback)())
 		{
-			const auto& setting = STR.GetSettingByRef(fRef);
-			
-			if (setting)
-				setting->get().setCallback(callback);
+			if (fSetting)
+				fSetting->get().setCallback(callback);
+		}
+
+		uint8_t GetDataSize()
+		{
+			if (fSetting)
+				return fSetting->get().getDataSize();
+
+			return 0;
+		}
+
+		void	SetDataSize(uint8_t size)
+		{
+			if (fSetting)
+				fSetting->get().SetDataSize(size);
 		}
 
 		void Update()
+		{
+			STR.SendUpdateMessage(fRef);
+		}
+
+		void AutoUpdate()
 		{
 			if (fAutoUpdate)
 				STR.SendUpdateMessage(fRef);
@@ -77,48 +95,49 @@ class STR_Type
 		void	operator=(T value)
 		{
 			fValue = value;
-			Update();
+			AutoUpdate();
 		}
 
 		void	operator+=(T value)
 		{
 			fValue += value;
-			Update();
+			AutoUpdate();
 		}
 
 		void	operator-=(T value)
 		{
 			fValue -= value;
-			Update();
+			AutoUpdate();
 		}
 
 		T		operator++()
 		{
 			return ++fValue;
-			Update();
+			AutoUpdate();
 		}
 
 		T		operator--()
 		{
 			return --fValue;
-			Update();
+			AutoUpdate();
 		}
 
 		T		operator++(int)
 		{
 			return fValue++;
-			Update();
+			AutoUpdate();
 		}
 
 		T		operator--(int)
 		{
 			return fValue--;
-			Update();
+			AutoUpdate();
 		}
 
 	protected:
 		bool	fAutoUpdate = false;
 		setting_ref fRef = 0;
+		std::optional<std::reference_wrapper<Setting>>	fSetting;
 
 		T			fValue;
 

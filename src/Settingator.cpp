@@ -206,6 +206,8 @@ void Settingator::Update()
 					//bridge handling
 				}
 			}
+			else
+				core.ThrowMessage();
 		}
 
 	}

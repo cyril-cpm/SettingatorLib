@@ -118,4 +118,6 @@ class Settingator
     bool        fShouldESPNowBroadcastPing = false;
 };
 
+inline Settingator& STR = Settingator::GetInstance();
+
 #endif

@@ -18,8 +18,13 @@ Setting::Setting(Type type, void* dataPtr, size_t dataSize, const char* name, st
 
 bool Setting::update(const uint8_t* newValuePtr, size_t newValueSize)
 {
-    if (newValueSize > fDataSize || newValuePtr != nullptr)
-        return false;
+	if (newValuePtr == nullptr ||
+		(newValueSize > fDataSize && fType != Buffer) ||
+		(newValueSize >= 0x100 && fType == Buffer))
+		return false;
+
+	if (fType == Buffer)
+		fDataSize = newValueSize;
 
     memcpy(fDataPtr, newValuePtr, newValueSize);
     return true;

@@ -120,6 +120,70 @@ class CircularBuffer
 			ESP_LOG_BUFFER_HEX("BUFFER", fBuf.data(), fBuf.size());
 		}
 
+		bool			FetchCS(const char* logTag = "CIRCULAR_BUFFER") {
+			// Trame des servos (manuel, sections 1.1 et 1.2) :
+			// 0xFF 0xFF | ID | Length | Instruction ou Error | Params... | CheckSum
+			// Length = nombre de params + 2
+			// CheckSum = ~(ID + Length + Instruction + Params), octet de poids faible
+			//
+			// Retourne true si une trame complète et valide commence à la tête du buffer.
+			// Sa taille totale est alors (*this)[3] + 4.
+			static constexpr uint8_t	header = 0xFF;
+			static constexpr uint16_t	minPacketLength = 6;
+
+			uint16_t contentLength = GetContentLength();
+
+			// Avance jusqu'à l'en-tête. L'ID ne pouvant pas valoir 0xFF, un troisième
+			// 0xFF signifie que l'en-tête commence un octet plus loin
+			while (contentLength >= 2 &&
+					((*this)[0] != header ||
+					 (*this)[1] != header ||
+					 (contentLength > 2 && (*this)[2] == header)))
+			{
+				OffsetHead(1);
+				contentLength--;
+			}
+
+			if (contentLength < minPacketLength)
+				return false;
+
+			const uint8_t length = (*this)[3];
+			const uint16_t packetLength = length + 4;
+
+			if (length < 2 || packetLength > CONFIG_STR_MESSAGE_BUFFER_SIZE)
+			{
+				ESP_LOGD(logTag, "Invalid length %d", length);
+				OffsetHead(1);
+				return false;
+			}
+
+			if (packetLength > contentLength)
+				return false;
+
+			uint8_t sum = 0;
+
+			for (uint16_t i = 2; i < packetLength - 1; i++)
+				sum += (*this)[i];
+
+			const uint8_t checkSum = static_cast<uint8_t>(~sum);
+
+			if ((*this)[packetLength - 1] != checkSum)
+			{
+				ESP_LOGD(
+						logTag,
+						"Bad checksum: received 0x%02X, computed 0x%02X",
+						(*this)[packetLength - 1],
+						checkSum
+					);
+
+				// On ne saute qu'un octet : Length est peut-être corrompu
+				OffsetHead(1);
+				return false;
+			}
+
+			return true;
+		}
+
 		bool			Fetch(
 				const uint8_t startFrame,
 				const uint8_t endFrame,

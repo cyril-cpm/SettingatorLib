@@ -52,6 +52,7 @@ public:
 
     uint8_t getRef() const { return fRef; }
     size_t  getDataSize() const { return fDataSize; }
+	void	SetDataSize(const uint16_t size) { fDataSize = size; }
     uint8_t*   getDataPtr() { return fDataPtr; }
     Type    getType() const { return fType; }
 
