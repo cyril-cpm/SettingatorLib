@@ -59,6 +59,8 @@ class UARTCore : public ICore
 		}
 
 		int Write() const {
+			ESP_LOGI("UART", "writing %d bytes", messageBuffer.len());
+			ESP_LOG_BUFFER_HEX("UART", messageBuffer.data(), messageBuffer.len());
 			return uart_write_bytes(fUartPort, messageBuffer.data(), messageBuffer.len());
 		}
 

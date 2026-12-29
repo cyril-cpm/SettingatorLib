@@ -71,8 +71,8 @@ class ICore
 			fBuf.Write(buf, len);
 		}
 
-		void		CopyMessageToGlobalBuffer() {
-			fBuf.CopyTo(messageBuffer, GetMessageSize());
+		bool		CopyMessageToGlobalBuffer() {
+			return fBuf.CopyTo(messageBuffer, GetMessageSize());
 		}
 
 		const uint8_t&	operator[](uint16_t index) const { return fBuf[index]; }

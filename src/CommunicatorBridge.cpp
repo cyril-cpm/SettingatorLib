@@ -176,9 +176,13 @@ void CTRBridge::Update()
 			else
 			{
 				LOG("transmitting message to master");
-				// LOG_BUFFER_HEX(msg->GetBufPtr(), msg->GetLength());
-				core.CopyMessageToGlobalBuffer();
-				master.Write();
+				if (core.CopyMessageToGlobalBuffer())
+				{
+					LOG_BUFFER_HEX(messageBuffer.data(), messageBuffer.len());
+					master.Write();
+				}
+				else
+					ESP_LOGI("BRIDGE", "unable to copy msg to global buffer to transmit to master");
 			}
 			core.ThrowMessage();
 		}

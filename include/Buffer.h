@@ -50,7 +50,7 @@ class CircularBuffer
 			if (len > CONFIG_STR_MESSAGE_BUFFER_SIZE || len > CONFIG_STR_CIRCULAR_BUFFER_SIZE)
 				return false;
 
-			if (fHead + len > CONFIG_STR_CIRCULAR_BUFFER_SIZE)
+			if (fHead + len > CONFIG_STR_CIRCULAR_BUFFER_SIZE)
 			{
 				uint16_t remaining = CONFIG_STR_CIRCULAR_BUFFER_SIZE - fHead;
 				uint16_t overflow = len - remaining;
@@ -132,13 +132,13 @@ class CircularBuffer
 
 			uint16_t i = 0;
 
-			for (; i <= contentLength && (*this)[i] != startFrame; i++);
+			for (; i < contentLength && (*this)[i] != startFrame; i++);
 
 			OffsetHead(i);
 
-			if (i + 2 >= contentLength)
+			if (i >= contentLength)
 			{
-				// ESP_LOGI("LORA", "Not enough content %d", c);
+				ESP_LOGD(logTag, "Not enough content %d", c);
 				return false;
 			}
 
