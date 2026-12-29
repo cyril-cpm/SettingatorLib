@@ -202,7 +202,7 @@ class CircularBuffer
 
 			if (i >= contentLength)
 			{
-				ESP_LOGD(logTag, "Not enough content %d", c);
+				ESP_LOGD(logTag, "Not enough content %d", contentLength);
 				return false;
 			}
 
